@@ -53,9 +53,13 @@ async function loginCustomer(page: Page): Promise<void> {
   // submit nativo y el login se perdería en silencio.
   await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeEnabled({ timeout: 15_000 });
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
-  // Verificar sesión realmente iniciada: el header autenticado expone
-  // "Cerrar sesión" en el banner. Scoping a banner evita strict violation
-  // con el segundo botón "Cerrar sesión" del contenido principal (main).
+  // Verificar sesión realmente iniciada: el logout vive dentro del dropdown
+  // de AccountMenu y solo se hace visible después de abrir su disparador.
+  const accountMenuTrigger = page.getByRole("banner").getByRole("button", {
+    name: "Abrir menú de cuenta",
+  });
+  await expect(accountMenuTrigger).toBeVisible({ timeout: 15_000 });
+  await accountMenuTrigger.click();
   await expect(page.getByRole("banner").getByRole("button", { name: "Cerrar sesión" })).toBeVisible({
     timeout: 15_000,
   });
