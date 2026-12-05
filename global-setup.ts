@@ -10,7 +10,9 @@ const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
  * 1. Verifica que la URI apunta a la BD E2E (aborta si no).
  * 2. Ejecuta el `clear:seed` REAL del backend contra esa BD, para que cada
  *    ejecución parta de un estado reproducible (seed: 8 categorías, 184
- *    productos, 7 ofertas, inventario stock 100, 3 usuarios).
+ *    productos, 7 ofertas, inventario stock 100) más los 3 usuarios fixture
+ *    provisionados por helpers/seed-e2e-users.cjs (el seed de producción ya
+ *    no crea usuarios).
  *
  * Solo necesita MongoDB en 127.0.0.1:27017; no depende del orden con los
  * webServers.
@@ -46,6 +48,30 @@ export default async function globalSetup(): Promise<void> {
   }
 
   console.log("[E9.2] clear:seed OK — BD E2E sembrada desde cero");
+
+  // El seed de producción ya no crea usuarios. Los tres fixtures de auth
+  // (admin + 2 customers) se provisionan de forma aislada contra el
+  // MongoDB efímero, con guardas que rechazan cualquier host/DB remota.
+  const usersRes = spawnSync(process.execPath, [path.join(__dirname, "helpers", "seed-e2e-users.cjs")], {
+    cwd: REPOS.backend,
+    env: {
+      ...process.env,
+      MONGODB_URI: E2E_MONGODB_URI,
+      E2E_BACKEND_DIR: REPOS.backend,
+    },
+    encoding: "utf8",
+    windowsHide: true,
+  });
+
+  if (usersRes.error) {
+    throw new Error(`[E9.2] seed-e2e-users spawn falló: ${usersRes.error.message}`);
+  }
+  if (usersRes.status !== 0) {
+    if (usersRes.stdout) console.error(usersRes.stdout);
+    if (usersRes.stderr) console.error(usersRes.stderr);
+    throw new Error(`[E9.2] seed-e2e-users falló con status ${usersRes.status}.`);
+  }
+  if (usersRes.stdout) console.log(usersRes.stdout.trim());
 
   const storageRes = spawnSync(npmCmd, ["run", "seed:storage"], {
     cwd: REPOS.backend,
