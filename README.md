@@ -72,6 +72,14 @@ sequenceDiagram
     S-->>C: estado verificado
 ```
 
+### Arquitectura de despliegue del ecosistema
+
+Este harness no forma parte de la arquitectura de producción: valida en un entorno efímero las aplicaciones que sí se despliegan. El diagrama siguiente muestra la arquitectura global del ecosistema (Vercel, Render, MongoDB Atlas y Tigris), mantenida como fuente de verdad en `superior-hypermarket-infrastructure`:
+
+![Diagrama de arquitectura de despliegue del ecosistema Hipermercado Superior](https://raw.githubusercontent.com/oliverdiaz873/superior-hypermarket-infrastructure/main/docs/architecture/deployment-architecture.svg)
+
+[Consultar el diagrama original en el repositorio de infraestructura](https://github.com/oliverdiaz873/superior-hypermarket-infrastructure/blob/main/docs/architecture/deployment-architecture.svg)
+
 ## Responsabilidades
 
 **Pertenece al harness:**
